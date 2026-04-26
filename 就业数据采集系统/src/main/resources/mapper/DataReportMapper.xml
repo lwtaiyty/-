@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunnan.employment.mapper.DataReportMapper">
+    
+    <resultMap id="BaseResultMap" type="com.yunnan.employment.model.DataReport">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="enterprise_id" property="enterpriseId" jdbcType="BIGINT"/>
+        <result column="survey_period_id" property="surveyPeriodId" jdbcType="BIGINT"/>
+        <result column="archive_employment" property="archiveEmployment" jdbcType="INTEGER"/>
+        <result column="survey_employment" property="surveyEmployment" jdbcType="INTEGER"/>
+        <result column="other_reason" property="otherReason" jdbcType="VARCHAR"/>
+        <result column="main_reason" property="mainReason" jdbcType="VARCHAR"/>
+        <result column="main_reason_desc" property="mainReasonDesc" jdbcType="VARCHAR"/>
+        <result column="second_reason" property="secondReason" jdbcType="VARCHAR"/>
+        <result column="second_reason_desc" property="secondReasonDesc" jdbcType="VARCHAR"/>
+        <result column="third_reason" property="thirdReason" jdbcType="VARCHAR"/>
+        <result column="third_reason_desc" property="thirdReasonDesc" jdbcType="VARCHAR"/>
+        <result column="data_status" property="dataStatus" jdbcType="VARCHAR"/>
+        <result column="city_audit_time" property="cityAuditTime" jdbcType="TIMESTAMP"/>
+        <result column="city_audit_user_id" property="cityAuditUserId" jdbcType="BIGINT"/>
+        <result column="city_reject_reason" property="cityRejectReason" jdbcType="VARCHAR"/>
+        <result column="province_audit_time" property="provinceAuditTime" jdbcType="TIMESTAMP"/>
+        <result column="province_audit_user_id" property="provinceAuditUserId" jdbcType="BIGINT"/>
+        <result column="province_reject_reason" property="provinceRejectReason" jdbcType="VARCHAR"/>
+        <result column="submit_time" property="submitTime" jdbcType="TIMESTAMP"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE id = #{id}
+    </select>
+
+    <select id="findByEnterpriseAndPeriod" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE enterprise_id = #{enterpriseId} AND survey_period_id = #{surveyPeriodId}
+    </select>
+
+    <select id="findByEnterpriseId" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE enterprise_id = #{enterpriseId} ORDER BY survey_period_id DESC
+    </select>
+
+    <select id="findBySurveyPeriodId" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE survey_period_id = #{surveyPeriodId}
+    </select>
+
+    <select id="findByDataStatus" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE data_status = #{dataStatus}
+    </select>
+
+    <select id="findPendingByRegion" resultMap="BaseResultMap">
+        SELECT d.* FROM data_report d
+        INNER JOIN enterprise e ON d.enterprise_id = e.id
+        WHERE d.data_status = 'REVIEWING' AND e.region_code LIKE CONCAT(#{regionCode}, '%')
+        ORDER BY d.submit_time DESC
+    </select>
+
+    <select id="findAllPending" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE data_status = 'CITY_APPROVED' ORDER BY submit_time DESC
+    </select>
+
+    <select id="findAllApproved" resultMap="BaseResultMap">
+        SELECT * FROM data_report WHERE data_status = 'PROVINCE_APPROVED' ORDER BY survey_period_id DESC
+    </select>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT d.* FROM data_report d
+        INNER JOIN enterprise e ON d.enterprise_id = e.id
+        <where>
+            <if test="enterpriseId != null">AND d.enterprise_id = #{enterpriseId}</if>
+            <if test="surveyPeriodId != null">AND d.survey_period_id = #{surveyPeriodId}</if>
+            <if test="dataStatus != null and dataStatus != ''">AND d.data_status = #{dataStatus}</if>
+            <if test="regionCode != null and regionCode != ''">AND e.region_code = #{regionCode}</if>
+        </where>
+        ORDER BY d.submit_time DESC
+    </select>
+
+    <update id="update">
+        UPDATE data_report
+        <set>
+            <if test="archiveEmployment != null">archive_employment = #{archiveEmployment},</if>
+            <if test="surveyEmployment != null">survey_employment = #{surveyEmployment},</if>
+            <if test="otherReason != null">other_reason = #{otherReason},</if>
+            <if test="mainReason != null">main_reason = #{mainReason},</if>
+            <if test="mainReasonDesc != null">main_reason_desc = #{mainReasonDesc},</if>
+            <if test="secondReason != null">second_reason = #{secondReason},</if>
+            <if test="secondReasonDesc != null">second_reason_desc = #{secondReasonDesc},</if>
+            <if test="thirdReason != null">third_reason = #{thirdReason},</if>
+            <if test="thirdReasonDesc != null">third_reason_desc = #{thirdReasonDesc},</if>
+            <if test="dataStatus != null">data_status = #{dataStatus},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertReductionTypes">
+        INSERT INTO reduction_type (report_id, reduction_type) VALUES
+        <foreach collection="types" item="type" separator=",">
+            (#{reportId}, #{type})
+        </foreach>
+    </insert>
+
+    <select id="findReductionTypes" resultType="java.lang.String">
+        SELECT reduction_type FROM reduction_type WHERE report_id = #{reportId}
+    </select>
+
+</mapper>

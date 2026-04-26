@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>通知管理 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background: #2a5298; color: #fff; }
+        .btn-danger { background: #dc3545; color: #fff; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: #fff; max-width: 600px; margin: 50px auto; padding: 30px; border-radius: 10px; }
+        .close { float: right; font-size: 28px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统 - 通知管理</h1>
+        <div class="header-right">
+            <a th:href="@{/province/index}">返回首页</a>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>发布管理 <button class="btn btn-primary" onclick="showPublish()">发布新通知</button></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>标题</th>
+                        <th>发布时间</th>
+                        <th>发布人</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="notice : ${notices}">
+                        <td th:text="${notice.title}">-</td>
+                        <td th:text="${#dates.format(notice.createTime, 'yyyy-MM-dd HH:mm')}">-</td>
+                        <td th:text="${notice.publishUserName}">-</td>
+                        <td><button class="btn btn-danger" th:onclick="'deleteNotice(' + ${notice.id} + ')'">删除</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="publishModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="color: #2a5298; margin-bottom: 20px;">发布通知</h2>
+            <form id="noticeForm">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" name="title" required maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea name="content" required maxlength="2000" rows="6"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">发布</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        function showPublish() { $('#publishModal').show(); }
+        function closeModal() { $('#publishModal').hide(); }
+        $('#noticeForm').submit(function(e) {
+            e.preventDefault();
+            $.post('/employment/province/notice/publish', $(this).serialize(), function(res) {
+                alert(res.message);
+                if (res.success) location.reload();
+            });
+        });
+        function deleteNotice(id) {
+            if (confirm('确认删除?')) {
+                $.post('/employment/province/notice/delete', {noticeId: id}, function(res) {
+                    alert(res.message);
+                    if (res.success) location.reload();
+                });
+            }
+        }
+    </script>
+</body>
+</html>

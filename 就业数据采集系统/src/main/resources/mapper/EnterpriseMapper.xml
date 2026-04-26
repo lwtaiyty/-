@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunnan.employment.mapper.EnterpriseMapper">
+    
+    <resultMap id="BaseResultMap" type="com.yunnan.employment.model.Enterprise">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="org_code" property="orgCode" jdbcType="VARCHAR"/>
+        <result column="enterprise_name" property="enterpriseName" jdbcType="VARCHAR"/>
+        <result column="enterprise_nature" property="enterpriseNature" jdbcType="VARCHAR"/>
+        <result column="industry" property="industry" jdbcType="VARCHAR"/>
+        <result column="main_business" property="mainBusiness" jdbcType="VARCHAR"/>
+        <result column="contact_person" property="contactPerson" jdbcType="VARCHAR"/>
+        <result column="contact_address" property="contactAddress" jdbcType="VARCHAR"/>
+        <result column="postal_code" property="postalCode" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="fax" property="fax" jdbcType="VARCHAR"/>
+        <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="region_code" property="regionCode" jdbcType="VARCHAR"/>
+        <result column="archive_period" property="archivePeriod" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="reject_reason" property="rejectReason" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="audit_time" property="auditTime" jdbcType="TIMESTAMP"/>
+        <result column="audit_user_id" property="auditUserId" jdbcType="BIGINT"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM enterprise WHERE id = #{id}
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM enterprise WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByOrgCode" resultMap="BaseResultMap">
+        SELECT * FROM enterprise WHERE org_code = #{orgCode}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM enterprise ORDER BY create_time DESC
+    </select>
+
+    <select id="findByRegionCode" resultMap="BaseResultMap">
+        SELECT * FROM enterprise WHERE region_code LIKE CONCAT(#{regionCode}, '%') ORDER BY create_time DESC
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT * FROM enterprise WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT e.* FROM enterprise e
+        <where>
+            <if test="enterpriseName != null and enterpriseName != ''">
+                AND e.enterprise_name LIKE CONCAT('%', #{enterpriseName}, '%')
+            </if>
+            <if test="orgCode != null and orgCode != ''">
+                AND e.org_code LIKE CONCAT('%', #{orgCode}, '%')
+            </if>
+            <if test="regionCode != null and regionCode != ''">
+                AND e.region_code = #{regionCode}
+            </if>
+            <if test="status != null and status != ''">
+                AND e.status = #{status}
+            </if>
+        </where>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <update id="update">
+        UPDATE enterprise
+        <set>
+            <if test="orgCode != null">org_code = #{orgCode},</if>
+            <if test="enterpriseName != null">enterprise_name = #{enterpriseName},</if>
+            <if test="enterpriseNature != null">enterprise_nature = #{enterpriseNature},</if>
+            <if test="industry != null">industry = #{industry},</if>
+            <if test="mainBusiness != null">main_business = #{mainBusiness},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="contactAddress != null">contact_address = #{contactAddress},</if>
+            <if test="postalCode != null">postal_code = #{postalCode},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="fax != null">fax = #{fax},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="archivePeriod != null">archive_period = #{archivePeriod},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByRegion" resultMap="BaseResultMap">
+        SELECT region_code as id, COUNT(*) as enterpriseName 
+        FROM enterprise GROUP BY region_code
+    </select>
+
+</mapper>

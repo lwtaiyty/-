@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>通知公告 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; }
+        .notice-item { padding: 15px 0; border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.3s; }
+        .notice-item:hover { background: #f8f9fa; padding-left: 10px; }
+        .notice-item:last-child { border-bottom: none; }
+        .notice-title { color: #333; font-size: 16px; margin-bottom: 8px; }
+        .notice-title:hover { color: #2a5298; }
+        .notice-meta { color: #999; font-size: 13px; }
+        .level-tag { padding: 2px 8px; border-radius: 3px; font-size: 11px; margin-left: 10px; }
+        .level-province { background: #d4edda; color: #155724; }
+        .level-city { background: #cce5ff; color: #004085; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统 - 通知公告</h1>
+        <div class="header-right">
+            <a href="javascript:history.back()">返回</a>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>通知列表</h2>
+            <div class="notice-item" th:each="notice : ${notices}" th:attr="onclick='location.href=\"/employment/common/notice/detail?id=\" + ${notice.id}'">
+                <div class="notice-title">
+                    <span th:text="${notice.title}">通知标题</span>
+                    <span class="level-tag" th:classappend="${notice.noticeLevel == 'PROVINCE'} ? 'level-province' : 'level-city'"
+                          th:text="${notice.noticeLevel == 'PROVINCE'} ? '省级' : '市级'">级别</span>
+                </div>
+                <div class="notice-meta">
+                    <span th:text="${notice.publishUserName}">发布人</span> · 
+                    <span th:text="${#dates.format(notice.createTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                </div>
+            </div>
+            <div th:if="${notices == null or notices.size() == 0}">
+                <p style="text-align: center; color: #999; padding: 30px;">暂无通知</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

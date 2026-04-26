@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业首页 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; border-radius: 5px; transition: background 0.3s; }
+        .header-right a:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .welcome { background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .welcome h2 { color: #2a5298; margin-bottom: 15px; }
+        .welcome p { color: #666; line-height: 1.8; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .info-card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .info-card h3 { color: #2a5298; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #2a5298; }
+        .info-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .info-item:last-child { border-bottom: none; }
+        .info-label { color: #666; }
+        .info-value { color: #333; font-weight: 500; }
+        .status-tag { padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .notice-list { list-style: none; }
+        .notice-item { padding: 15px 0; border-bottom: 1px solid #eee; }
+        .notice-item:last-child { border-bottom: none; }
+        .notice-title { color: #333; font-size: 14px; margin-bottom: 5px; }
+        .notice-title:hover { color: #2a5298; cursor: pointer; }
+        .notice-date { color: #999; font-size: 12px; }
+        .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 30px; }
+        .quick-link { background: #2a5298; color: #fff; padding: 20px; border-radius: 10px; text-align: center; text-decoration: none; transition: transform 0.3s, box-shadow 0.3s; }
+        .quick-link:hover { transform: translateY(-5px); box-shadow: 0 5px 20px rgba(42,82,152,0.3); }
+        .quick-link h4 { margin-bottom: 10px; }
+        .quick-link p { font-size: 12px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统</h1>
+        <div class="header-right">
+            <span th:text="${user.realName}">用户姓名</span>
+            <a th:href="@{/enterprise/notice}">通知公告</a>
+            <a th:href="@{/logout}">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="welcome">
+            <h2>欢迎回来，<span th:text="${user.realName}">企业用户</span>！</h2>
+            <p>您当前的企业备案状态为： 
+                <span class="status-tag" th:classappend="${enterprise.status == 'APPROVED'} ? 'status-approved' : (${enterprise.status == 'PENDING'} ? 'status-pending' : 'status-rejected')"
+                      th:text="${enterprise.status == 'APPROVED'} ? '已审核通过' : (${enterprise.status == 'PENDING'} ? '待审核' : '已退回')">状态</span>
+            </p>
+            <p th:if="${currentPeriod != null}" style="margin-top: 10px;">
+                当前上报期：<strong th:text="${currentPeriod.periodName}">2026年4月</strong> 
+                (<span th:text="${#dates.format(currentPeriod.startTime, 'yyyy-MM-dd')}">开始日期</span> 至 
+                <span th:text="${#dates.format(currentPeriod.endTime, 'yyyy-MM-dd')}">结束日期</span>)
+            </p>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>企业基本信息</h3>
+                <div class="info-item">
+                    <span class="info-label">企业名称</span>
+                    <span class="info-value" th:text="${enterprise.enterpriseName}">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">组织机构代码</span>
+                    <span class="info-value" th:text="${enterprise.orgCode}">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">企业性质</span>
+                    <span class="info-value" th:text="${enterprise.enterpriseNature}">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">所属行业</span>
+                    <span class="info-value" th:text="${enterprise.industry}">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">联系电话</span>
+                    <span class="info-value" th:text="${enterprise.phone}">-</span>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>最新通知</h3>
+                <ul class="notice-list">
+                    <li class="notice-item" th:each="notice : ${notices}" th:if="${notices != null and notices.size() > 0}">
+                        <a th:href="@{/enterprise/notice/detail(id=${notice.id})}" class="notice-title" th:text="${notice.title}">通知标题</a>
+                        <div class="notice-date" th:text="${#dates.format(notice.createTime, 'yyyy-MM-dd HH:mm')}">发布时间</div>
+                    </li>
+                    <li class="notice-item" th:if="${notices == null or notices.size() == 0}">
+                        <p style="color: #999; text-align: center;">暂无通知</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="quick-links">
+            <a th:href="@{/enterprise/profile}" class="quick-link">
+                <h4>企业信息</h4>
+                <p>修改企业备案信息</p>
+            </a>
+            <a th:href="@{/enterprise/report}" class="quick-link">
+                <h4>数据填报</h4>
+                <p>填报就业失业数据</p>
+            </a>
+            <a th:href="@{/enterprise/query}" class="quick-link">
+                <h4>数据查询</h4>
+                <p>查询历史填报数据</p>
+            </a>
+            <a th:href="@{/enterprise/password}" class="quick-link">
+                <h4>修改密码</h4>
+                <p>修改登录密码</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

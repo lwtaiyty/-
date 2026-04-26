@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据查询 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #333; font-weight: 500; }
+        tr:hover { background: #f8f9fa; }
+        .status { padding: 4px 12px; border-radius: 20px; font-size: 12px; display: inline-block; }
+        .status-unsubmitted { background: #e9ecef; color: #6c757d; }
+        .status-reviewing { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .info-text { color: #666; font-size: 12px; margin-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统</h1>
+        <div class="header-right">
+            <a th:href="@{/enterprise/index}">返回首页</a>
+            <a th:href="@{/logout}">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>历史数据查询</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>调查期</th>
+                        <th>建档期就业人数</th>
+                        <th>调查期就业人数</th>
+                        <th>变化数</th>
+                        <th>变化率</th>
+                        <th>状态</th>
+                        <th>提交时间</th>
+                        <th>审核时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="report : ${reports}">
+                        <td th:text="${report.periodName}">-</td>
+                        <td th:text="${report.archiveEmployment}">-</td>
+                        <td th:text="${report.surveyEmployment}">-</td>
+                        <td>
+                            <span th:if="${report.employmentChange > 0}" style="color: green;">+<span th:text="${report.employmentChange}">0</span></span>
+                            <span th:if="${report.employmentChange < 0}" style="color: red;"><span th:text="${report.employmentChange}">0</span></span>
+                            <span th:if="${report.employmentChange == 0}">0</span>
+                        </td>
+                        <td>
+                            <span th:if="${report.changeRate > 0}" style="color: green;">+<span th:text="${#numbers.formatDecimal(report.changeRate, 1, 2)}">0.00</span>%</span>
+                            <span th:if="${report.changeRate < 0}" style="color: red;"><span th:text="${#numbers.formatDecimal(report.changeRate, 1, 2)}">0.00</span>%</span>
+                            <span th:if="${report.changeRate == 0}">0.00%</span>
+                        </td>
+                        <td>
+                            <span class="status" th:classappend="${'status-' + #strings.replace(report.dataStatus, '_', '-').toLowerCase()}"
+                                  th:text="${report.dataStatus == 'UNSUBMITTED'} ? '未上报' : (${report.dataStatus == 'REVIEWING'} ? '审核中' : (${report.dataStatus == 'CITY_APPROVED'} ? '市已审核' : (${report.dataStatus == 'PROVINCE_APPROVED'} ? '已终审' : '已退回')))">状态</span>
+                        </td>
+                        <td th:text="${report.submitTime != null ? #dates.format(report.submitTime, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        <td th:text="${report.provinceAuditTime != null ? #dates.format(report.provinceAuditTime, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    </tr>
+                    <tr th:if="${reports == null or reports.size() == 0}">
+                        <td colspan="8" style="text-align: center; color: #999;">暂无数据</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="info-text">查询结果仅供浏览，不可导出、修改、删除</p>
+        </div>
+    </div>
+</body>
+</html>

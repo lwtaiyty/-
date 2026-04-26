@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>数据审核 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #333; font-weight: 500; }
+        tr:hover { background: #f8f9fa; }
+        .btn { padding: 6px 14px; border: none; border-radius: 5px; cursor: pointer; font-size: 13px; }
+        .btn-success { background: #28a745; color: #fff; }
+        .btn-danger { background: #dc3545; color: #fff; }
+        .btn-primary { background: #2a5298; color: #fff; }
+        .status { padding: 4px 10px; border-radius: 15px; font-size: 12px; display: inline-block; }
+        .status-reviewing { background: #fff3cd; color: #856404; }
+        .detail-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .detail-content { background: #fff; max-width: 800px; margin: 50px auto; padding: 30px; border-radius: 10px; max-height: 85vh; overflow-y: auto; }
+        .detail-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 15px; }
+        .detail-item { padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .detail-item label { display: block; color: #666; font-size: 12px; margin-bottom: 5px; }
+        .detail-item span { color: #333; font-weight: 500; }
+        .close { float: right; font-size: 28px; cursor: pointer; }
+        .close:hover { color: #dc3545; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统 - 数据审核</h1>
+        <div class="header-right">
+            <a th:href="@{/city/index}">返回首页</a>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>待审核数据列表</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>企业名称</th>
+                        <th>组织机构代码</th>
+                        <th>调查期</th>
+                        <th>建档期人数</th>
+                        <th>调查期人数</th>
+                        <th>变化</th>
+                        <th>提交时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="report : ${reports}">
+                        <td th:text="${report.enterpriseName}">-</td>
+                        <td th:text="${report.orgCode}">-</td>
+                        <td th:text="${report.periodName}">-</td>
+                        <td th:text="${report.archiveEmployment}">-</td>
+                        <td th:text="${report.surveyEmployment}">-</td>
+                        <td>
+                            <span th:if="${report.employmentChange > 0}" style="color: green;">+<span th:text="${report.employmentChange}">0</span></span>
+                            <span th:if="${report.employmentChange < 0}" style="color: red;"><span th:text="${report.employmentChange}">0</span></span>
+                            <span th:if="${report.employmentChange == 0}">0</span>
+                        </td>
+                        <td th:text="${report.submitTime != null ? #dates.format(report.submitTime, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        <td>
+                            <button class="btn btn-primary" th:onclick="'showDetail(' + ${report.id} + ')'">查看</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${reports == null or reports.size() == 0}">
+                        <td colspan="8" style="text-align: center; color: #999;">暂无待审核数据</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 详情弹窗 -->
+    <div id="detailModal" class="detail-modal">
+        <div class="detail-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="color: #2a5298; margin-bottom: 20px;">数据详情</h2>
+            <div id="detailContent"></div>
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3 style="margin-bottom: 15px; color: #333;">审核操作</h3>
+                <div id="rejectArea" style="display: none; margin-bottom: 15px;">
+                    <label>退回原因:</label>
+                    <textarea id="rejectReason" placeholder="请输入退回原因"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="approveReport()">审核通过</button>
+                    <button class="btn btn-danger" onclick="showReject()">退回修改</button>
+                    <button class="btn btn-primary" onclick="closeModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        var currentReportId = null;
+        
+        function showDetail(id) {
+            currentReportId = id;
+            $('#rejectArea').hide();
+            $('#rejectReason').val('');
+            
+            $.get('/employment/city/audit/detail?id=' + id, function(data) {
+                var html = '<div class="detail-row">';
+                html += '<div class="detail-item"><label>企业名称</label><span>' + (data.enterpriseName || '-') + '</span></div>';
+                html += '<div class="detail-item"><label>组织机构代码</label><span>' + (data.orgCode || '-') + '</span></div>';
+                html += '<div class="detail-item"><label>调查期</label><span>' + (data.periodName || '-') + '</span></div>';
+                html += '<div class="detail-item"><label>建档期就业人数</label><span>' + (data.archiveEmployment || 0) + '</span></div>';
+                html += '<div class="detail-item"><label>调查期就业人数</label><span>' + (data.surveyEmployment || 0) + '</span></div>';
+                html += '<div class="detail-item"><label>就业变化</label><span>' + (data.employmentChange || 0) + '</span></div>';
+                html += '<div class="detail-item"><label>其他原因</label><span>' + (data.otherReason || '-') + '</span></div>';
+                html += '<div class="detail-item"><label>提交时间</label><span>' + (data.submitTime || '-') + '</span></div>';
+                html += '</div>';
+                
+                if (data.reductionTypes && data.reductionTypes.length > 0) {
+                    html += '<div style="margin-top: 15px;"><label style="display: block; color: #666; margin-bottom: 5px;">减少类型</label>';
+                    html += '<span>' + data.reductionTypes.join(', ') + '</span></div>';
+                }
+                
+                $('#detailContent').html(html);
+                $('#detailModal').show();
+            });
+        }
+        
+        function closeModal() {
+            $('#detailModal').hide();
+        }
+        
+        function showReject() {
+            $('#rejectArea').show();
+        }
+        
+        function approveReport() {
+            if (!confirm('确认审核通过吗？数据将上报至省用户进行终审。')) return;
+            
+            $.post('/employment/city/audit/approve', {reportId: currentReportId}, function(res) {
+                alert(res.message);
+                if (res.success) {
+                    closeModal();
+                    location.reload();
+                }
+            });
+        }
+        
+        function rejectReport() {
+            var reason = $('#rejectReason').val();
+            if (!reason) {
+                alert('请输入退回原因');
+                return;
+            }
+            
+            $.post('/employment/city/audit/reject', {reportId: currentReportId, rejectReason: reason}, function(res) {
+                alert(res.message);
+                if (res.success) {
+                    closeModal();
+                    location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

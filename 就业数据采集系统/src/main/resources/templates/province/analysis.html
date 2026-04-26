@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>多维分析 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统 - 多维分析</h1>
+        <div class="header-right">
+            <a th:href="@{/province/index}">返回首页</a>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>已终审数据明细</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>企业名称</th>
+                        <th>调查期</th>
+                        <th>建档期人数</th>
+                        <th>调查期人数</th>
+                        <th>变化数</th>
+                        <th>变化率</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${reports}">
+                        <td th:text="${r.enterpriseName}">-</td>
+                        <td th:text="${r.periodName}">-</td>
+                        <td th:text="${r.archiveEmployment}">-</td>
+                        <td th:text="${r.surveyEmployment}">-</td>
+                        <td th:text="${r.employmentChange}">0</td>
+                        <td th:text="${#numbers.formatDecimal(r.changeRate, 1, 2)} + '%'">0.00%</td>
+                    </tr>
+                    <tr th:if="${reports == null or reports.size() == 0}">
+                        <td colspan="6" style="text-align: center; color: #999;">暂无数据</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

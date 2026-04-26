@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunnan.employment.mapper.NoticeMapper">
+    
+    <resultMap id="BaseResultMap" type="com.yunnan.employment.model.Notice">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="title" property="title" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="VARCHAR"/>
+        <result column="publish_user_id" property="publishUserId" jdbcType="BIGINT"/>
+        <result column="publish_user_name" property="publishUserName" jdbcType="VARCHAR"/>
+        <result column="publish_user_type" property="publishUserType" jdbcType="VARCHAR"/>
+        <result column="region_code" property="regionCode" jdbcType="VARCHAR"/>
+        <result column="notice_level" property="noticeLevel" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM notice WHERE id = #{id}
+    </select>
+
+    <select id="findAllPublished" resultMap="BaseResultMap">
+        SELECT * FROM notice WHERE status = 'PUBLISHED' ORDER BY create_time DESC
+    </select>
+
+    <select id="findByPublishUserId" resultMap="BaseResultMap">
+        SELECT * FROM notice WHERE publish_user_id = #{publishUserId} ORDER BY create_time DESC
+    </select>
+
+    <select id="findByLevel" resultMap="BaseResultMap">
+        SELECT * FROM notice WHERE notice_level = #{noticeLevel} AND status = 'PUBLISHED' ORDER BY create_time DESC
+    </select>
+
+    <select id="findByRegionForView" resultMap="BaseResultMap">
+        SELECT * FROM notice 
+        WHERE status = 'PUBLISHED' 
+        AND (notice_level = 'PROVINCE' OR region_code = #{regionCode})
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="update">
+        UPDATE notice
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

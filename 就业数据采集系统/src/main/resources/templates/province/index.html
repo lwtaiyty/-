@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>省用户首页 - 云南省企业就业失业数据采集系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", Arial, sans-serif; background: #f5f7fa; }
+        .header { background: #2a5298; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; }
+        .header-right a { color: #fff; text-decoration: none; padding: 8px 15px; }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: #fff; padding: 25px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stat-card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .stat-card .num { color: #2a5298; font-size: 36px; font-weight: bold; }
+        .stat-card.warning .num { color: #ffc107; }
+        .stat-card.success .num { color: #28a745; }
+        .card { background: #fff; border-radius: 10px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #2a5298; margin-bottom: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .menu-item { background: #2a5298; color: #fff; padding: 20px; border-radius: 10px; text-align: center; text-decoration: none; transition: transform 0.3s; }
+        .menu-item:hover { transform: translateY(-5px); }
+        .menu-item h4 { margin-bottom: 8px; }
+        .menu-item p { font-size: 12px; opacity: 0.9; }
+        .log-item { padding: 10px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+        .log-time { color: #999; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>云南省企业就业失业数据采集系统 - 省级管理</h1>
+        <div class="header-right">
+            <span th:text="${user.realName}">管理员</span>
+            <a th:href="@{/province/log}">操作日志</a>
+            <a th:href="@{/logout}">退出</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <h3>企业总数</h3>
+                <div class="num" th:text="${enterpriseCount}">0</div>
+            </div>
+            <div class="stat-card warning">
+                <h3>待终审数据</h3>
+                <div class="num" th:text="${pendingCount}">0</div>
+            </div>
+            <div class="stat-card success">
+                <h3>已终审数据</h3>
+                <div class="num" th:text="${approvedCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>通知总数</h3>
+                <div class="num" th:text="${recentNotices.size()}">0</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>功能模块</h2>
+            <div class="menu-grid">
+                <a th:href="@{/province/enterprise}" class="menu-item">
+                    <h4>企业备案管理</h4>
+                    <p>审核企业备案信息</p>
+                </a>
+                <a th:href="@{/province/enterprise/search}" class="menu-item">
+                    <h4>企业查询</h4>
+                    <p>查询企业信息</p>
+                </a>
+                <a th:href="@{/province/report}" class="menu-item">
+                    <h4>报表管理</h4>
+                    <p>终审与上报</p>
+                </a>
+                <a th:href="@{/province/summary}" class="menu-item">
+                    <h4>数据汇总</h4>
+                    <p>汇总统计数据</p>
+                </a>
+                <a th:href="@{/province/analysis}" class="menu-item">
+                    <h4>多维分析</h4>
+                    <p>多维度数据分析</p>
+                </a>
+                <a th:href="@{/province/chart}" class="menu-item">
+                    <h4>图表分析</h4>
+                    <p>可视化图表</p>
+                </a>
+                <a th:href="@{/province/notice}" class="menu-item">
+                    <h4>通知管理</h4>
+                    <p>发布管理通知</p>
+                </a>
+                <a th:href="@{/province/system}" class="menu-item">
+                    <h4>系统管理</h4>
+                    <p>用户与配置</p>
+                </a>
+            </div>
+        </div>
+        
+        <div class="grid-2">
+            <div class="card">
+                <h2>最新通知</h2>
+                <div th:each="notice : ${recentNotices}" class="log-item">
+                    <span th:text="${notice.title}">通知标题</span>
+                    <span class="log-time" th:text="${#dates.format(notice.createTime, 'MM-dd HH:mm')}">时间</span>
+                </div>
+            </div>
+            <div class="card">
+                <h2>最新操作日志</h2>
+                <div th:each="log : ${recentLogs}" class="log-item">
+                    <span th:text="${log.operationModule}">模块</span>: 
+                    <span th:text="${log.operationDesc}">描述</span>
+                    <span class="log-time" th:text="${#dates.format(log.createTime, 'MM-dd HH:mm')}">时间</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
